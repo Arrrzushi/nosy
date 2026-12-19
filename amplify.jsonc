@@ -1,0 +1,8 @@
+{
+  // Nosy on AWS Amplify Gen 3: a static site, plus managed Postgres and sign-in for saved apps, their checks and shared reports.
+  // The build attacks this folder's own migrations first. If a stranger could get in, nothing is deployed.
+  "name": "nosy",
+  "deploy": { "install": "npm ci", "build": "npm run build", "output_directory": "dist" },
+  "spa_fallback": "/index.html",
+  "backend": { "auth": { "appName": "Nosy", "emailAndPassword": { "enabled": true, "minPasswordLength": 10 } } }
+}
