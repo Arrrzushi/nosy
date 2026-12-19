@@ -1,0 +1,42 @@
+{
+  "name": "nosy",
+  "version": "1.0.0",
+  "description": "Finds out what strangers can open in your Amplify app, writes the fix, and tries again.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "nosy": "./cli/nosy.ts"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "npm run build:local && node local/server.ts",
+    "build:local": "AMPLIFY_BACKEND_URL=here AMPLIFY_BACKEND_PUBLISHABLE_KEY=hpk_v1.local npm run build",
+    "dev": "vite --host 127.0.0.1 --port 4175 --strictPort",
+    "check:self": "node cli/nosy.ts migrations",
+    "build": "npm run check:self && tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4175 --strictPort",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "^1.0.0",
+    "@electric-sql/pglite": "^0.6.3",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "better-auth": "^1.7.7",
+    "kysely": "^0.29.10",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12"
+  }
+}
