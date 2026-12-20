@@ -106,7 +106,7 @@ export function App() {
             {(phase === 'open' || phase === 'shut') && <a href="#own">Check {example ? 'your own' : 'another'} app</a>}
           </div>
           {problem && <p className="problem" role="alert">{problem}</p>}
-          {!broken && <File look={look} name={name} rooms={rooms} mended={phase === 'shut'} />}
+          {!broken && <File look={look} name={name} rooms={rooms} mended={phase === 'shut' ? !fixed?.stuck.length : phase === 'open' && look?.findings.length === 0} />}
           {online && other && (phase === 'open' || phase === 'shut') && <form className="keep" onSubmit={(e) => { e.preventDefault(); if (me) void keep(); else setDoor('keep'); }}>{!kept && <><label htmlFor="called">Save this check as</label><input id="called" value={called} onChange={(e) => setCalled(e.target.value)} maxLength={60} placeholder="My app" required /></>}<button type="submit">{kept ? `Add it to ${called}` : 'Save it'}</button></form>}
           {saving && <p className="said" role="status">{saving}</p>}
         </section>
