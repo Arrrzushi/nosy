@@ -1,98 +1,100 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/hero-still.webp">
+    <img src="docs/hero.webp" alt="Wooden blinds with the word Nosy on them are pushed apart. Behind them is Mei’s visit note: Please do not tell my husband" width="830">
+  </picture>
+</p>
+
 # Nosy
 
-Can strangers see into your app? Nosy signs up as a stranger, tries to open other people's rows in a copy of your Amplify database, writes the fix, and tries again.
+See what a stranger can read in your app, then shut them out.
 
-Live preview: https://preview-litu--nosy.amplify.app
+**[Try it](https://preview-litu--nosy.amplify.app)**, no account needed.
 
-Open the site and scroll to the clinic app. It is a made-up app with six patients. Nosy signs up as a stranger and gets 36 of its 42 private records, and you can open each patient and read what got out. Press "Fix it" and the stranger gets none.
+<sub>This is the story of one private note. Mei and Sunday Clinic are made up. The app, the leak and the fix are real.</sub>
 
-## Why it exists
+## Mei tells her doctor a secret
 
-AI tools build a working app in an afternoon. The rules that keep one person's rows away from another person are easy to get wrong, and nothing looks broken when they are. The app works, the tests pass, and anyone with an account can read everything. In 2025 a security report (CVE-2025-48757) found more than 170 apps made with one AI builder that leaked this way.
+The clinic's app works. The tests pass. Nobody noticed the blinds were open. Then a stranger makes an account.
 
-Amplify Gen 3 gives every app a managed Postgres that the browser talks to directly. Row level security is the only thing between a stranger and the data. That is a good design, and it makes the rules worth testing.
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/read-still.webp">
+    <img src="docs/read.webp" alt="Nosy shows what a stranger got from a made-up clinic: 36 of 42 private records. Asha, Tomas and then Mei are opened, with their private notes in yellow" width="830">
+  </picture>
+</p>
 
-## What makes it different
+## They only had to ask
 
-- It attacks, it does not read your code and guess. Every result is a real answer from a real Postgres.
-- It follows chains. It adds itself to a family, then reads that family's lab results. It makes itself an admin, then reads the diary.
-- It writes the fix by trying. Each change is run on the copy. Nosy keeps the smallest one that shuts the stranger out.
-- It checks the owner too. A fix that locks people out of their own data is a bad fix, so Nosy tests what owners could do before and after, and tells you about anything lost.
-- It is safe to run. It uses your migrations folder, not your live database. Your SQL never leaves the browser tab. Only a result in plain words is saved, and only when you ask.
-- It keeps watch. Sign in, keep an app, and every check is added to its history. A build key lets your build send its result there too.
+No hacking. One ordinary question, and Mei's note comes back. The rule checked "are you signed in?" and forgot "is this yours?"
 
-There are scanners for Supabase that look for similar mistakes. Nosy is built for the rules of Amplify Gen 3: text user ids, no default grants, row security on for new tables, and views that run as the caller. It ends with a migration file you can deploy.
+<p align="center">
+  <img src="docs/ask.webp" alt="The mistake in plain words, with the exact question Nosy sent: select * from public.visit_notes" width="700">
+</p>
 
-## The nine mistakes it looks for
+## Nosy closes the blinds
 
-- Reading other people's rows, signed in or signed out.
-- Lists (views) that skip the rules.
-- Functions that run with the app's own powers and never ask who is calling.
-- Adding yourself to someone else's group.
-- Giving yourself a better role, plan or balance.
-- Changing other people's rows.
-- Deleting other people's rows.
-- Writing in someone else's name.
-- Editing lists that only you should edit.
+It tries fixes on a copy and keeps the smallest ones that work. Then it sends the stranger back in. Mei can still read her own note. The stranger gets nothing.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/fix-still.webp">
+    <img src="docs/fix.webp" alt="Fix it is pressed. The red bar turns green, the heading says Now the stranger sees nothing, and every one of Mei’s records says Private" width="830">
+  </picture>
+</p>
+
+## Now look at your own windows
+
+Paste a public GitHub link, or drop in the folder that sets up your database. It is read in your browser and your SQL is never uploaded.
+
+<p align="center">
+  <img src="docs/phone-1.webp" alt="Nosy on a phone, with a box for a public GitHub link" width="250">
+  <img src="docs/phone-2.webp" alt="On a phone: a stranger got to 36 of 42 private records" width="250">
+  <img src="docs/phone-3.webp" alt="On a phone after the fix: now the stranger sees nothing" width="250">
+</p>
+
+## It can stand guard
+
+Put Nosy in front of your build. If a change opens a window, the build stops.
+
+```
+$ node cli/nosy.ts example/migrations
+Nosy tried 132 ways in. 9 worked.
+
+  Anyone with an account can read everyone's visit notes
+    The rule checks that you are signed in, but not that the row is yours.
+```
 
 ## How it works
 
-1. Nosy starts Postgres inside the browser with PGlite and sets it up like an Amplify Gen 3 backend, following the rules in the aws-amplify skill.
-2. It runs your migrations in order, one transaction each, as a deploy does.
-3. It moves in six made-up people and one stranger, with a row for each in every table.
-4. It switches to the same roles the Data API uses and tries to get in. Every try is rolled back.
-5. For each hole it tries fixes on the copy until one passes both checks: the stranger is out, and the owner keeps what they had.
-6. It writes one migration, starts a new database, runs everything again with the fix, and attacks again.
+<p align="center">
+  <picture>
+    <source media="(max-width: 600px)" srcset="docs/works-tall.svg">
+    <img src="docs/works.svg" alt="Nosy reads your rules, builds a copy of the database in your browser, sends a stranger in, writes a fix, and sends the stranger back to try again" width="830">
+  </picture>
+</p>
 
-There is no AI in the checking. The same app always gives the same answer.
+It is made for apps on AWS Amplify Gen 3. There is no AI in the checking, so the same app always gets the same answer. [The longer version](docs/how-it-works.md) has the nine mistakes it looks for.
 
 ## Run it
 
-Node 22.18 or later.
+You need Node 22.18 or newer, and no AWS account.
 
-    npm install
-    npm start            the site with its own accounts and database, on http://127.0.0.1:4175
-    npm run dev          opens on http://127.0.0.1:4175
-    npm test
-    npm run build
+```
+npm install
+npm start
+```
 
-`npm start` needs no AWS account. `local/server.ts` answers the same addresses as Amplify's sign-in and Data API, with a real Postgres kept in `.local/` and the same `migrations/` folder that is deployed.
+Open http://127.0.0.1:4175. Run the checks with `npm test`.
 
-To check a public project, paste its GitHub address into the site. The browser reads its migrations folder.
+Built with React, Vite, PGlite (a real Postgres inside the browser) and AWS Amplify Gen 3.
 
-On your own app, without the site:
+## What it can't promise
 
-    node cli/nosy.ts path/to/migrations
-    node cli/nosy.ts path/to/migrations --fix
-    node cli/nosy.ts path/to/migrations --public posts,prices
-    NOSY_KEY=... node cli/nosy.ts path/to/migrations      adds the result to your app's history
+- A quiet result means these attacks failed, not that an app is secure. It does not check server code, files or passwords.
+- The copy follows Amplify's published rules. It has not yet been compared with a leaky app on a live Amplify database.
+- Accounts, history and build keys are tested on a local server, but not yet on the live site. Nobody outside the project has tried it yet.
 
-It leaves with code 1 when a stranger can get in, so you can put it in front of a build.
+## Licence
 
-## On Amplify
-
-- `amplify.jsonc` holds the app. The site is static and Postgres keeps shared reports.
-- `npm run build` runs Nosy on this project's own `migrations` folder first. If a stranger could get into Nosy's own database, the build stops.
-- Shared reports hold the result in plain words, never your SQL. They open with a random link and clear after 90 days.
-
-## What it can't see
-
-- Server code, file storage, sign-in settings and passwords.
-- Rules that depend on triggers when rows are deleted, because deletes are tried with triggers off.
-- Intent. If everyone is meant to see a table, press "Everyone is meant to see this" and Nosy leaves it alone.
-- Staff access. If staff should see everyone's rows, add a rule for them after the fix.
-- Extensions other than pgcrypto, citext, pg_trgm and uuid-ossp.
-
-A quiet result means these attacks failed. It does not mean an app is secure.
-
-## What is not done yet
-
-- The site runs on Amplify as a preview. Its own tables were checked there: a signed-out stranger is refused by every one. The copy that Nosy attacks follows Amplify's published rules, but its results have not yet been compared with a leaky app on a live Amplify database. That is the next step.
-- Shared links work on Amplify. Accounts, history and build keys have been tested on the local server, through the real Amplify client, but not yet on Amplify itself.
-- Nobody outside the project has tried it yet.
-
-Sunday Clinic and the people in it are made up.
-
-## Pictures
-
-The window photos are by Joshua Rawson-Harris and Sarah Dao on Unsplash, under the Unsplash licence. The six patients do not exist. Their faces were made with Google Gemini.
+MIT, see [LICENSE](LICENSE). The photo on the site's first page is by Joshua Rawson-Harris on Unsplash. The patients do not exist. Their faces were made with Google Gemini.
